@@ -91,6 +91,7 @@ To try it on a phone on the same network, run `npm run dev -- --host` and open t
 ## API Surface
 
 - `GET /api/health`: Health check. Returns `{ "status": "ok" }`.
+- `GET /api/graph`: Nodes and directed edges of the Surco road graph, drawn by the **Ver grafo** map control. Returns `{ "nodes": [[lon, lat], ...], "edges": [[u, v], ...] }`, where `u` and `v` are indexes into `nodes`.
 - `POST /api/route`: Computes the visiting order with the shortest total distance.
 
 Coordinates are always `[lon, lat]`. Request (1 to 10 deliveries):
