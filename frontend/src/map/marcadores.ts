@@ -28,10 +28,11 @@ export function crearMarcadorParada(etiqueta: string, coords: LngLat, selecciona
   app.mount(el)
 
   const marcador = new Marker({ element: el }).setLngLat(coords)
-  // Al quitar el marcador también se desmonta el componente de Vue
+  // Al quitar el marcador también se desmonta el componente de Vue. Ojo: addTo() llama a
+  // remove() antes de agregarlo, así que solo se desmonta si ya estaba en el mapa.
   const quitar = marcador.remove.bind(marcador)
   marcador.remove = () => {
-    app.unmount()
+    if (el.isConnected) app.unmount()
     return quitar()
   }
   return marcador

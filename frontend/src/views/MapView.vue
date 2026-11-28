@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { IconArrowLeft, IconCurrentLocation, IconListNumbers, IconMinus, IconPlus, IconRoute } from '@tabler/icons-vue'
+import {
+  IconArrowLeft,
+  IconCurrentLocation,
+  IconListNumbers,
+  IconMinus,
+  IconPlus,
+  IconRoute,
+  IconTopologyStar3,
+} from '@tabler/icons-vue'
 import { LngLatBounds, Map as MapaLibre, setWorkerUrl, type MapMouseEvent, type Marker } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import urlWorkerMapLibre from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
@@ -14,7 +22,7 @@ import StatusBanner from '../components/StatusBanner.vue'
 import StopList from '../components/StopList.vue'
 import ZButton from '../components/ZButton.vue'
 import { useEsEscritorio, useMediaQuery } from '../composables/useMediaQuery'
-import { agregarCapasRuta, agregarLimiteSurco, limpiarRuta, mostrarRuta } from '../map/capas'
+import { agregarCapasGrafo, agregarCapasRuta, agregarLimiteSurco, limpiarRuta, mostrarGrafo, mostrarRuta } from '../map/capas'
 import {
   CENTRO_SURCO,
   ESTILO_CLARO,
@@ -25,10 +33,11 @@ import {
   ZOOM_PUNTO,
 } from '../map/config'
 import { crearMarcadorOrigen, crearMarcadorParada } from '../map/marcadores'
+import { obtenerGrafo } from '../services/grafo'
 import { calcularRuta } from '../services/route'
 import { obtenerUbicacion } from '../services/ubicacion'
 import { agregarEntrega, fijarOrigen, MAX_ENTREGAS, quitarEntrega, viaje, type Aviso } from '../stores/viaje'
-import type { LngLat } from '../types/ruta'
+import type { GraphResponse, LngLat } from '../types/ruta'
 import { estaDentroDeSurco } from '../utils/geo'
 import { formatearDistancia, formatearMs, letraEntrega } from '../utils/formato'
 
@@ -73,8 +82,11 @@ onMounted(() => {
   // "style.load" se dispara al cargar y cada vez que cambia el estilo (claro ↔ oscuro)
   m.on('style.load', () => {
     agregarLimiteSurco(m, modoOscuro.value)
+    agregarCapasGrafo(m) // debajo de la ruta
     agregarCapasRuta(m)
-    if (viaje.ruta) mostrarRuta(m, viaje.ruta.legs) // el cambio de estilo borra las capas
+    // el cambio de estilo borra las capas
+    if (verGrafo.value) mostrarGrafo(m, grafo.value)
+    if (viaje.ruta) mostrarRuta(m, viaje.ruta.legs)
   })
   m.on('click', alTocarMapa)
 
@@ -273,6 +285,37 @@ async function centrarEnMiUbicacion() {
   }
 }
 
+// ---------- Ver grafo ----------
+
+// Muestra sobre el mapa el grafo con el que trabajan los algoritmos: nodos (intersecciones)
+// y aristas (tramos de calle). Se pide al backend la primera vez que se activa.
+const verGrafo = ref(false)
+const cargandoGrafo = ref(false)
+const grafo = shallowRef<GraphResponse | null>(null)
+let textoAvisoGrafo = ''
+
+async function alternarGrafo() {
+  if (cargandoGrafo.value) return
+  if (verGrafo.value) {
+    verGrafo.value = false
+    if (aviso.value?.texto === textoAvisoGrafo) aviso.value = null
+    return
+  }
+  cargandoGrafo.value = true
+  try {
+    grafo.value = await obtenerGrafo()
+    verGrafo.value = true
+    textoAvisoGrafo = `Grafo de Surco: ${grafo.value.nodes.length} nodos (intersecciones) y ${grafo.value.edges.length} aristas (tramos de calle).`
+    aviso.value = { tono: 'success', texto: textoAvisoGrafo }
+  } catch (e) {
+    aviso.value = { tono: 'error', texto: (e as Error).message }
+  } finally {
+    cargandoGrafo.value = false
+  }
+}
+
+watch(verGrafo, (ver) => mapa.value && mostrarGrafo(mapa.value, ver ? grafo.value : null))
+
 // ---------- Calcular ----------
 
 const calculando = ref(false)
@@ -329,6 +372,9 @@ async function calcular() {
         <MapControl etiqueta="Usar mi ubicación" tono="info" :aria-busy="buscandoUbicacion" @click="centrarEnMiUbicacion">
           <IconCurrentLocation :size="22" aria-hidden="true" />
         </MapControl>
+        <MapControl etiqueta="Ver grafo" :aria-pressed="verGrafo" :aria-busy="cargandoGrafo" @click="alternarGrafo">
+          <IconTopologyStar3 :size="22" aria-hidden="true" />
+        </MapControl>
       </div>
       <StatusBanner v-if="aviso" :tono="aviso.tono" cerrable class="aviso-escritorio" @cerrar="aviso = null">
         {{ aviso.texto }}
@@ -341,15 +387,14 @@ async function calcular() {
 
     <div class="capa-inferior">
       <template v-if="!esEscritorio">
-        <MapControl
-          etiqueta="Usar mi ubicación"
-          tono="info"
-          class="control-ubicacion"
-          :aria-busy="buscandoUbicacion"
-          @click="centrarEnMiUbicacion"
-        >
-          <IconCurrentLocation :size="22" aria-hidden="true" />
-        </MapControl>
+        <div class="controles-movil">
+          <MapControl etiqueta="Ver grafo" :aria-pressed="verGrafo" :aria-busy="cargandoGrafo" @click="alternarGrafo">
+            <IconTopologyStar3 :size="22" aria-hidden="true" />
+          </MapControl>
+          <MapControl etiqueta="Usar mi ubicación" tono="info" :aria-busy="buscandoUbicacion" @click="centrarEnMiUbicacion">
+            <IconCurrentLocation :size="22" aria-hidden="true" />
+          </MapControl>
+        </div>
         <StatusBanner v-if="aviso" :tono="aviso.tono" cerrable class="aviso-movil" @cerrar="aviso = null">
           {{ aviso.texto }}
         </StatusBanner>
@@ -506,7 +551,10 @@ async function calcular() {
   pointer-events: none; /* deja tocar el mapa en los huecos */
 }
 
-.control-ubicacion {
+.controles-movil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   align-self: flex-end;
   margin: 0 var(--space-4) var(--space-4);
 }

@@ -1,4 +1,4 @@
-// Tipos del contrato con el backend (POST /api/route).
+// Tipos del contrato con el backend (POST /api/route y GET /api/graph).
 // Todas las coordenadas van en orden [lon, lat], el mismo que usa MapLibre.
 
 export type LngLat = [number, number]
@@ -27,4 +27,12 @@ export interface RouteResponse {
   total_distance_m: number
   exec_ms: number
   states_explored: number
+}
+
+/** Respuesta de GET /api/graph: el grafo vial de Surco que usan los algoritmos. */
+export interface GraphResponse {
+  /** Intersecciones; la posición en la lista es el índice del nodo */
+  nodes: LngLat[]
+  /** Tramos de calle dirigidos [u, v] (índices de `nodes`). Una calle de doble sentido son dos aristas. */
+  edges: [number, number][]
 }

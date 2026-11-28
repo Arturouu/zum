@@ -1,11 +1,12 @@
 import type { GeoJSONSource, Map as MapaLibre } from 'maplibre-gl'
-import type { LngLat, RouteLeg } from '../types/ruta'
+import type { GraphResponse, LngLat, RouteLeg } from '../types/ruta'
 import { ANILLO_SURCO } from '../utils/geo'
 
 // Capas propias que se dibujan sobre el estilo de OpenFreeMap.
 // Hay que volver a agregarlas cada vez que cambia el estilo (evento "style.load").
 
 const FUENTE_RUTA = 'ruta'
+const FUENTE_GRAFO = 'grafo'
 
 /** Lee un color de tokens.css para usarlo en una capa de MapLibre */
 function token(nombre: string): string {
@@ -59,6 +60,62 @@ export function agregarLimiteSurco(mapa: MapaLibre, oscuro: boolean) {
     source: 'limite-surco',
     layout: { 'line-join': 'round' },
     paint: { 'line-color': token('--text-secondary'), 'line-width': 2, 'line-dasharray': [3, 3] },
+  })
+}
+
+/**
+ * Fuente vacía + las capas "Ver grafo": aristas (líneas) y nodos (puntos) del grafo de Surco.
+ * Se agregan antes que las de la ruta para quedar debajo. Para mostrarlo, usar mostrarGrafo().
+ */
+export function agregarCapasGrafo(mapa: MapaLibre) {
+  mapa.addSource(FUENTE_GRAFO, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+  mapa.addLayer({
+    id: 'graph-edges',
+    type: 'line',
+    source: FUENTE_GRAFO,
+    filter: ['==', ['geometry-type'], 'LineString'],
+    paint: {
+      'line-color': token('--text-info'),
+      'line-opacity': 0.7,
+      'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.5, 16, 2],
+    },
+  })
+  mapa.addLayer({
+    id: 'graph-nodes',
+    type: 'circle',
+    source: FUENTE_GRAFO,
+    filter: ['==', ['geometry-type'], 'Point'],
+    paint: {
+      'circle-color': token('--text-info'),
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 1, 16, 4],
+      'circle-stroke-color': token('--surface'),
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 13, 0, 16, 1],
+    },
+  })
+}
+
+/** Dibuja el grafo que devuelve GET /api/graph, o lo quita con null */
+export function mostrarGrafo(mapa: MapaLibre, grafo: GraphResponse | null) {
+  const nodos = grafo?.nodes ?? []
+  // Una calle de doble sentido son dos aristas (u → v y v → u): se dibuja una sola línea
+  const tramos = new Map<string, [LngLat, LngLat]>()
+  for (const [u, v] of grafo?.edges ?? []) {
+    tramos.set(u < v ? `${u}-${v}` : `${v}-${u}`, [nodos[u], nodos[v]])
+  }
+  mapa.getSource<GeoJSONSource>(FUENTE_GRAFO)?.setData({
+    type: 'FeatureCollection',
+    features: [
+      ...[...tramos.values()].map((coordenadas) => ({
+        type: 'Feature' as const,
+        properties: {},
+        geometry: { type: 'LineString' as const, coordinates: coordenadas },
+      })),
+      ...nodos.map((nodo) => ({
+        type: 'Feature' as const,
+        properties: {},
+        geometry: { type: 'Point' as const, coordinates: nodo },
+      })),
+    ],
   })
 }
 
