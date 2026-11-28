@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Botón circular que flota sobre el mapa. `etiqueta` es obligatoria porque solo muestra un ícono.
+// Para usarlo como interruptor, pasarle aria-pressed: encendido se pinta invertido.
 const props = withDefaults(
   defineProps<{
     etiqueta: string
@@ -44,5 +45,10 @@ const props = withDefaults(
 
 .map-control:hover {
   background: var(--surface-sunken);
+}
+
+.map-control[aria-pressed='true'] {
+  background: var(--surface-inverse);
+  color: var(--text-on-inverse);
 }
 </style>
