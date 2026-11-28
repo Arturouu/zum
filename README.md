@@ -41,10 +41,10 @@ zum/
 ## Configuration
 
 - **API proxy:** in development, Vite forwards every `/api` request to `http://localhost:8000` (`frontend/vite.config.ts`).
-- **Route mock:** by default the frontend answers `POST /api/route` with a mock in `frontend/src/services/route.ts`. To use the real backend, create `frontend/.env.local` with:
+- **Route mock:** the frontend calls the backend for `POST /api/route`. To try the interface without running the backend, create `frontend/.env.local` with the line below to use a mock in `frontend/src/services/route.ts` (nearest neighbor and straight lines, not Zum's algorithm):
 
   ```bash
-  VITE_USAR_MOCK=false
+  VITE_USAR_MOCK=true
   ```
 
 ## Getting Started
@@ -111,6 +111,8 @@ Response:
 
 - `order` starts with `0` (the origin); `deliveries[i]` appears as `i + 1`.
 - `legs` has one leg per delivery, in visiting order.
+- `exec_ms` measures Dijkstra plus backtracking only; `states_explored` counts the partial routes the backtracking generated.
+- Returns `422` when the body is invalid or a point is more than 500 m away from a street in Surco.
 
 The TypeScript types live in `frontend/src/types/ruta.ts`.
 
