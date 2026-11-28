@@ -32,13 +32,9 @@ def test_rechaza_coordenadas_mal_formadas(client):
     assert respuesta.status_code == 422
 
 
-# ---------- Cálculo de la ruta: TODO(equipo) ----------
-# Quitar el skip cuando POST /api/route esté implementado (ver app/main.py).
-
-pendiente = pytest.mark.skip(reason="TODO(equipo): implementar POST /api/route")
+# ---------- Cálculo de la ruta ----------
 
 
-@pendiente
 def test_devuelve_una_ruta_valida(client):
     respuesta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": ENTREGAS})
     assert respuesta.status_code == 200
@@ -60,15 +56,23 @@ def test_devuelve_una_ruta_valida(client):
     assert ruta["states_explored"] > 0
 
 
-@pendiente
 def test_una_sola_entrega(client):
     respuesta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": [ENTREGAS[0]]})
     assert respuesta.status_code == 200
     assert respuesta.json()["order"] == [0, 1]
 
 
-@pendiente
 def test_rechaza_un_punto_fuera_de_surco(client):
     miraflores = [-77.03, -12.12]
     respuesta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": [miraflores]})
     assert respuesta.status_code == 422
+
+
+def test_entregas_repetidas_dan_tramos_de_distancia_cero(client):
+    # Dos entregas en el mismo punto caen en el mismo nodo: un tramo sin recorrido, no un error
+    respuesta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": [ENTREGAS[0], ENTREGAS[0]]})
+    assert respuesta.status_code == 200
+    ruta = respuesta.json()
+    assert sorted(ruta["order"]) == [0, 1, 2]
+    assert min(leg["distance_m"] for leg in ruta["legs"]) == 0
+    assert ruta["total_distance_m"] == pytest.approx(sum(leg["distance_m"] for leg in ruta["legs"]))
