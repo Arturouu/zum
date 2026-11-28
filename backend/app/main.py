@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException, Request
 
 from .dijkstra import get_route, matriz_distancias
 from .graph import cargar_grafo, nodo_mas_cercano
-from .schemas import HealthResponse, Leg, RouteRequest, RouteResponse
+from .schemas import GraphResponse, HealthResponse, Leg, RouteRequest, RouteResponse
 from .tsp_backtracking import ruta_optima
 
 # Un punto marcado en el mapa se ubica en el nodo (intersección) más cercano. Dentro de
@@ -34,6 +34,16 @@ app = FastAPI(
 @app.get("/api/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse(status="ok")
+
+
+@app.get("/api/graph", response_model=GraphResponse)
+def grafo_vial(request: Request) -> GraphResponse:
+    """Nodos y aristas del grafo de Surco, para la capa "Ver grafo" del mapa."""
+    grafo = request.app.state.grafo
+    return GraphResponse(
+        nodes=grafo.coords,
+        edges=[(u, v) for u, adyacentes in enumerate(grafo.G) for v, _ in adyacentes],
+    )
 
 
 @app.post("/api/route", response_model=RouteResponse)

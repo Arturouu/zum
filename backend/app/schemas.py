@@ -44,3 +44,12 @@ class RouteResponse(BaseModel):
     total_distance_m: float
     exec_ms: float = Field(description="Tiempo de Dijkstra + backtracking, en milisegundos")
     states_explored: int = Field(description="Rutas parciales que exploró el backtracking")
+
+
+class GraphResponse(BaseModel):
+    """Respuesta de GET /api/graph: el grafo vial que usan los algoritmos, para dibujarlo."""
+
+    nodes: list[LngLat] = Field(description="Intersecciones; la posición en la lista es el índice del nodo")
+    edges: list[tuple[int, int]] = Field(
+        description="Tramos de calle dirigidos [u, v] (índices de nodes). Una calle de doble sentido son dos aristas"
+    )
