@@ -24,6 +24,7 @@ Final project for the Algorithmic Complexity course (1ACC0184) at UPC, 2026-2.
 zum/
 ├── backend/
 │   ├── app/                # FastAPI app, graph loading, Dijkstra, backtracking, schemas
+│   ├── scripts/            # Benchmark for the report and its results
 │   └── tests/              # pytest tests
 ├── dataset/                # Santiago de Surco road graph and the script that documents how it was built
 └── frontend/
@@ -85,6 +86,7 @@ To try it on a phone on the same network, run `npm run dev -- --host` and open t
 - `npm run preview`: Serve the production build locally.
 - `uvicorn app.main:app --reload`: Start the backend.
 - `pytest`: Run the backend tests (from `backend/`).
+- `python scripts/benchmark.py`: Measure total distance, execution time and explored states for 1 to 10 deliveries (from `backend/`). Writes `benchmark.csv`, `benchmark.md` and `benchmark.png` to `backend/scripts/resultados/`. Options: `--max-n`, `--corridas`, `--semilla`.
 
 ## API Surface
 
