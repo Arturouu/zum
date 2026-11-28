@@ -1,9 +1,13 @@
+import math
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 
-from .graph import cargar_grafo
-from .schemas import HealthResponse, RouteRequest, RouteResponse
+from .dijkstra import get_route, matriz_distancias
+from .graph import cargar_grafo, nodo_mas_cercano
+from .schemas import HealthResponse, Leg, RouteRequest, RouteResponse
+from .tsp_backtracking import ruta_optima
 
 # Un punto marcado en el mapa se ubica en el nodo (intersección) más cercano. Dentro de
 # Surco hay zonas sin calles para autos (parques, el aeródromo) donde la intersección más
@@ -38,28 +42,39 @@ def calcular_ruta(pedido: RouteRequest, request: Request) -> RouteResponse:
     Calcula el orden de visita con la menor distancia total: sale del origen, pasa por
     todas las entregas y termina en la última (ruta abierta, no vuelve al origen).
     """
-    # TODO(equipo): implementar con las funciones que ya están en graph.py, dijkstra.py
-    # y tsp_backtracking.py. Pasos:
-    #
-    #  1. grafo = request.app.state.grafo
-    #
-    #  2. Ubicar cada punto en el grafo con nodo_mas_cercano(grafo, lon, lat), primero el
-    #     origen y luego las entregas: puntos = [nodo_origen, nodo_entrega_1, ...].
-    #     Si la distancia al nodo supera MAX_DISTANCIA_A_CALLE_M, responder
-    #     HTTPException(422, "El punto ... está fuera de Surco o lejos de una calle").
-    #
-    #  3. inicio = time.perf_counter()
-    #     D, paths = matriz_distancias(grafo.G, puntos)      # Dijkstra desde cada punto
-    #     orden, total, estados = ruta_optima(D)             # backtracking con poda
-    #     exec_ms = (time.perf_counter() - inicio) * 1000
-    #
-    #  4. Un tramo por cada par de paradas consecutivas (a, b) de `orden`:
-    #       nodos = get_route(paths[a], puntos[b])           # camino calle por calle
-    #       Leg(coords=[grafo.coords[i] for i in nodos], distance_m=D[a][b])
-    #
-    #  5. return RouteResponse(order=orden, legs=legs, total_distance_m=total,
-    #                          exec_ms=exec_ms, states_explored=estados)
-    #
-    # Luego quitar el @pytest.mark.skip de tests/test_route.py y en el frontend crear
-    # frontend/.env.local con VITE_USAR_MOCK=false para usar esta API en vez del mock.
-    raise HTTPException(status_code=501, detail="POST /api/route todavía no está implementado.")
+    grafo = request.app.state.grafo
+
+    # 1. Ubicar cada punto en su intersección más cercana: puntos = [origen, entrega 1, ...]
+    #    En el mapa las entregas se marcan con letras (A, B, C...), así que el error usa la letra
+    nombres = ["El punto de partida"] + [f"La entrega {chr(ord('A') + i)}" for i in range(len(pedido.deliveries))]
+    puntos = []
+    for nombre, (lon, lat) in zip(nombres, [pedido.origin, *pedido.deliveries]):
+        nodo, distancia = nodo_mas_cercano(grafo, lon, lat)
+        if distancia > MAX_DISTANCIA_A_CALLE_M:
+            raise HTTPException(status_code=422, detail=f"{nombre} está fuera de Surco o lejos de una calle.")
+        puntos.append(nodo)
+
+    # 2. Dijkstra desde cada punto y backtracking con poda (lo único que mide exec_ms)
+    inicio = time.perf_counter()
+    D, paths = matriz_distancias(grafo.G, puntos)
+    orden, total, estados = ruta_optima(D)
+    exec_ms = (time.perf_counter() - inicio) * 1000
+
+    # El grafo es fuertemente conexo, pero si algún par de puntos no tuviera camino
+    # (math.inf en D) no habría ninguna ruta completa
+    if math.isinf(total):
+        raise HTTPException(status_code=422, detail="No hay un camino por calles que una todos los puntos.")
+
+    # 3. Un tramo por cada par de paradas consecutivas, reconstruido calle por calle
+    legs = [
+        Leg(coords=[grafo.coords[v] for v in get_route(paths[a], puntos[b])], distance_m=D[a][b])
+        for a, b in zip(orden, orden[1:])
+    ]
+
+    return RouteResponse(
+        order=orden,
+        legs=legs,
+        total_distance_m=total,
+        exec_ms=exec_ms,
+        states_explored=estados,
+    )

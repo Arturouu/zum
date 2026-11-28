@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** "false" para usar el backend real en vez del mock de services/route.ts */
+  /** "true" para usar el mock de services/route.ts en vez del backend */
   readonly VITE_USAR_MOCK?: string
 }
 

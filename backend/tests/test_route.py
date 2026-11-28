@@ -1,6 +1,10 @@
+from itertools import permutations
+
 import pytest
 from fastapi.testclient import TestClient
 
+from app.dijkstra import matriz_distancias
+from app.graph import nodo_mas_cercano
 from app.main import app
 
 ORIGEN = [-76.99, -12.14]
@@ -14,7 +18,7 @@ def client():
         yield c
 
 
-# ---------- Validación del contrato (ya funciona) ----------
+# ---------- Validación del contrato ----------
 
 
 def test_rechaza_sin_entregas(client):
@@ -32,13 +36,9 @@ def test_rechaza_coordenadas_mal_formadas(client):
     assert respuesta.status_code == 422
 
 
-# ---------- Cálculo de la ruta: TODO(equipo) ----------
-# Quitar el skip cuando POST /api/route esté implementado (ver app/main.py).
-
-pendiente = pytest.mark.skip(reason="TODO(equipo): implementar POST /api/route")
+# ---------- Cálculo de la ruta ----------
 
 
-@pendiente
 def test_devuelve_una_ruta_valida(client):
     respuesta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": ENTREGAS})
     assert respuesta.status_code == 200
@@ -60,15 +60,34 @@ def test_devuelve_una_ruta_valida(client):
     assert ruta["states_explored"] > 0
 
 
-@pendiente
 def test_una_sola_entrega(client):
     respuesta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": [ENTREGAS[0]]})
     assert respuesta.status_code == 200
     assert respuesta.json()["order"] == [0, 1]
 
 
-@pendiente
 def test_rechaza_un_punto_fuera_de_surco(client):
     miraflores = [-77.03, -12.12]
-    respuesta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": [miraflores]})
+    respuesta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": [ENTREGAS[0], miraflores]})
     assert respuesta.status_code == 422
+    # Nombra la entrega con la misma letra que tiene en el mapa
+    assert respuesta.json()["detail"].startswith("La entrega B")
+
+
+def test_el_orden_es_el_de_menor_distancia(client):
+    ruta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": ENTREGAS}).json()
+
+    # Fuerza bruta sobre la misma matriz: ninguna permutación es más corta que la respuesta
+    grafo = client.app.state.grafo
+    puntos = [nodo_mas_cercano(grafo, lon, lat)[0] for lon, lat in [ORIGEN, *ENTREGAS]]
+    D, _ = matriz_distancias(grafo.G, puntos)
+    minima = min(sum(D[a][b] for a, b in zip((0, *p), p)) for p in permutations(range(1, len(puntos))))
+    assert ruta["total_distance_m"] == pytest.approx(minima)
+
+
+def test_entregas_en_el_mismo_punto(client):
+    # Caen en el mismo nodo: el tramo entre ellas mide 0 y no es un error
+    respuesta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": [ENTREGAS[0], ENTREGAS[0]]})
+    assert respuesta.status_code == 200
+    distancias = [leg["distance_m"] for leg in respuesta.json()["legs"]]
+    assert 0 in distancias

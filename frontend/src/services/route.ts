@@ -2,10 +2,10 @@ import type { LngLat, RouteLeg, RouteRequest, RouteResponse } from '../types/rut
 import { distanciaRecta } from '../utils/geo'
 
 /**
- * Mientras el backend no tenga POST /api/route se usa un mock con la misma forma.
- * Para usar el backend real, crear frontend/.env.local con:  VITE_USAR_MOCK=false
+ * Por defecto se llama al backend (POST /api/route). Para probar la interfaz sin levantarlo
+ * hay un mock con la misma forma: crear frontend/.env.local con  VITE_USAR_MOCK=true
  */
-const USAR_MOCK = import.meta.env.VITE_USAR_MOCK !== 'false'
+const USAR_MOCK = import.meta.env.VITE_USAR_MOCK === 'true'
 
 /** Calcula el orden de visita con la menor distancia total (POST /api/route). */
 export function calcularRuta(pedido: RouteRequest): Promise<RouteResponse> {
