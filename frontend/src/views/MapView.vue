@@ -58,6 +58,7 @@ viaje.aviso = null
 const buscandoUbicacion = ref(false)
 
 const AVISO_FUERA: Aviso = { tono: 'warning', texto: 'Ese punto está fuera de Surco. Elige uno dentro del distrito.' }
+const AVISO_CAMBIO: Aviso = { tono: 'warning', texto: 'Cambiaste los puntos durante el cálculo. Vuelve a calcular la ruta.' }
 
 // ---------- Mapa ----------
 
@@ -328,13 +329,18 @@ async function calcular() {
   }
   aviso.value = null
   calculando.value = true
+  // Quitar una entrega o mover el origen durante el cálculo vuelve vieja la respuesta
+  const antes = JSON.stringify([viaje.origen, viaje.entregas])
+  const cambioPuntos = () => JSON.stringify([viaje.origen, viaje.entregas]) !== antes
   try {
-    viaje.ruta = await calcularRuta({
+    const ruta = await calcularRuta({
       origin: viaje.origen,
       deliveries: viaje.entregas.map((e) => e.coords),
     })
+    if (cambioPuntos()) aviso.value = AVISO_CAMBIO
+    else viaje.ruta = ruta
   } catch (e) {
-    aviso.value = { tono: 'error', texto: (e as Error).message }
+    aviso.value = cambioPuntos() ? AVISO_CAMBIO : { tono: 'error', texto: (e as Error).message }
   } finally {
     calculando.value = false
   }
