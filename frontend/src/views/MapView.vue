@@ -466,10 +466,12 @@ async function calcular() {
           </button>
         </template>
 
-        <ZButton v-if="!viaje.ruta" bloque :cargando="calculando" @click="calcular">
-          <template #icono><IconRoute :size="20" aria-hidden="true" /></template>
-          {{ calculando ? 'Calculando…' : 'Calcular ruta' }}
-        </ZButton>
+        <div v-if="!viaje.ruta" class="calcular">
+          <ZButton bloque :cargando="calculando" @click="calcular">
+            <template #icono><IconRoute :size="20" aria-hidden="true" /></template>
+            {{ calculando ? 'Calculando…' : 'Calcular ruta' }}
+          </ZButton>
+        </div>
         </template>
 
         <p v-if="!esEscritorio" class="atribucion">
@@ -607,6 +609,15 @@ async function calcular() {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Botón fijo al fondo del panel: alcanzable aunque la lista sea larga */
+.calcular {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: var(--space-3) 0 var(--space-2);
+  background: linear-gradient(to bottom, transparent, var(--surface) var(--space-3));
 }
 
 .atribucion {
