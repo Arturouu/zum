@@ -631,6 +631,7 @@ async function calcular() {
   .vista {
     display: grid;
     grid-template-columns: var(--sidebar-width) 1fr;
+    grid-template-rows: minmax(0, 1fr); /* la fila no crece con el contenido: el panel scrollea por dentro */
   }
 
   .mapa {
@@ -644,6 +645,7 @@ async function calcular() {
     position: static;
     grid-row: 1;
     grid-column: 1;
+    min-height: 0;
     pointer-events: auto;
   }
 
