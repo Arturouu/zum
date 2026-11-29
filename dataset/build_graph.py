@@ -1,25 +1,5 @@
-# Generación del grafo vial de Santiago de Surco
-#
-# Este script documenta cómo se obtuvieron los archivos de esta carpeta. No hace falta
-# ejecutarlo: los archivos ya están en el repositorio y, si se vuelve a correr, descarga
-# los datos actuales de OpenStreetMap, que pueden no coincidir con los del informe.
-#
-#   surco_fc.graphml  grafo completo de OSMnx (incluye la geometría de cada calle)
-#   nodos.csv         intersecciones: osmid, y (lat), x (lon), ...
-#   aristas.csv       tramos de calle dirigidos: u, v, key, ..., oneway, length (metros), ...
-#
-# Pasos:
-#  1. Se descarga la red para autos ("drive") de Santiago de Surco: las calles son aristas
-#     y las intersecciones son nodos. Las calles de un solo sentido quedan como una sola
-#     arista dirigida y las de doble sentido como dos (ida y vuelta): grafo dirigido.
-#  2. Se conserva solo la componente fuertemente conexa más grande, para que desde
-#     cualquier nodo se pueda llegar a cualquier otro respetando los sentidos de las calles.
-#  3. Se guarda el grafo y se exportan los nodos y las aristas a CSV.
-#
-# Resultado: 3854 nodos y 9008 aristas.
-#
-# Uso (desde la carpeta dataset/, con el venv del backend activo):
-#   python build_graph.py
+# Genera el grafo vial de Surco con OSMnx (3854 nodos y 9008 aristas).
+# Si se vuelve a correr, baja datos nuevos de OpenStreetMap.
 
 import osmnx as ox
 

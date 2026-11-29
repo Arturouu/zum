@@ -2,9 +2,7 @@
 import zumIcon from '../assets/zum-icon.svg'
 import zumMark from '../assets/zum-mark.svg'
 
-// "icono": el ícono de app (Z sobre fondo azul noche), para paneles.
-// "marca": la Z sola, para pantallas grandes como la bienvenida.
-// El texto toma --text-primary, así que funciona en modo claro y oscuro.
+// "icono" para paneles y "marca" para la bienvenida
 const props = withDefaults(
   defineProps<{
     variante?: 'icono' | 'marca'

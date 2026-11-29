@@ -1,8 +1,7 @@
 import { reactive } from 'vue'
 import type { LngLat, RouteResponse } from '../types/ruta'
 
-// Estado compartido entre pantallas: lo que el usuario va marcando.
-// Es un objeto reactivo simple (sin Pinia); cualquier vista lo importa y lo modifica.
+// Estado compartido entre pantallas (objeto reactivo, sin Pinia)
 
 export const MAX_ENTREGAS = 10
 
@@ -21,11 +20,11 @@ export const viaje = reactive({
   origen: null as LngLat | null,
   /** Cómo se muestra el origen: "Tu ubicación" o "Punto en el mapa" */
   nombreOrigen: null as string | null,
-  /** Entregas en el orden en que se agregaron (A, B, C…) */
+  /** Entregas en el orden en que se agregaron */
   entregas: [] as Entrega[],
   /** Respuesta de POST /api/route, cuando ya se calculó */
   ruta: null as RouteResponse | null,
-  /** Mensaje que la pantalla siguiente debe mostrar al entrar (p. ej. "fuera de Surco") */
+  /** Aviso para mostrar al entrar a la siguiente pantalla */
   aviso: null as Aviso | null,
 })
 

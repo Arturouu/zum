@@ -8,7 +8,6 @@ import { obtenerUbicacion } from '../services/ubicacion'
 import { fijarOrigen, quitarOrigen, viaje } from '../stores/viaje'
 import { estaDentroDeSurco } from '../utils/geo'
 
-// Pantalla 02: el usuario elige cómo marcar su punto de partida.
 const router = useRouter()
 const buscando = ref(false)
 const error = ref<string | null>(null)

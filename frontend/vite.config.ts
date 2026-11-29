@@ -11,7 +11,7 @@ export default defineConfig({
     },
   },
   build: {
-    // MapLibre ocupa ~1 MB y solo se descarga al entrar a /mapa (ruta con carga diferida)
+    // MapLibre pesa ~1 MB y se carga recién al entrar a /mapa
     chunkSizeWarningLimit: 1200,
   },
 })

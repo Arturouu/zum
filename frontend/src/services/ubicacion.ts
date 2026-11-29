@@ -1,10 +1,6 @@
 import type { LngLat } from '../types/ruta'
 
-/**
- * Pide la ubicación del dispositivo y la devuelve en [lon, lat].
- * Ojo: el navegador solo la da en https o en localhost; si se abre la app desde
- * el celular por la IP de la red local (http://192.168…), falla con permiso denegado.
- */
+/** Ubicación del dispositivo en [lon, lat]. Solo funciona en https o localhost */
 export function obtenerUbicacion(): Promise<LngLat> {
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// Botón circular que flota sobre el mapa. `etiqueta` es obligatoria porque solo muestra un ícono.
-// Para usarlo como interruptor, pasarle aria-pressed: encendido se pinta invertido.
+// Botón circular sobre el mapa. Con aria-pressed funciona como interruptor
 const props = withDefaults(
   defineProps<{
     etiqueta: string

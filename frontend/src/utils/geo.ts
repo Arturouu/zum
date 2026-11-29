@@ -4,10 +4,7 @@ import type { LngLat } from '../types/ruta'
 /** Anillo exterior del polígono de Santiago de Surco, en [lon, lat] */
 export const ANILLO_SURCO = limiteSurco.geometry.coordinates[0] as LngLat[]
 
-/**
- * Ray casting: se traza una semirrecta horizontal desde el punto y se cuentan los cruces
- * con los lados del polígono. Un número impar de cruces significa que el punto está dentro.
- */
+/** Ray casting: si la semirrecta cruza un número impar de lados, el punto está dentro */
 export function puntoEnPoligono([x, y]: LngLat, anillo: LngLat[]): boolean {
   let dentro = false
   for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
@@ -19,12 +16,12 @@ export function puntoEnPoligono([x, y]: LngLat, anillo: LngLat[]): boolean {
   return dentro
 }
 
-/** ¿El punto está dentro del distrito? Se usa para el origen y para cada entrega. */
+/** ¿El punto está dentro de Surco? */
 export function estaDentroDeSurco(punto: LngLat): boolean {
   return puntoEnPoligono(punto, ANILLO_SURCO)
 }
 
-/** Distancia en línea recta (haversine), en metros. Solo para el mock y estimaciones. */
+/** Distancia en metros (haversine) */
 export function distanciaRecta([lon1, lat1]: LngLat, [lon2, lat2]: LngLat): number {
   const R = 6371000
   const rad = Math.PI / 180

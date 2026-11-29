@@ -5,7 +5,6 @@ import IlustracionMapa from '../components/IlustracionMapa.vue'
 import ZButton from '../components/ZButton.vue'
 import { useEsEscritorio } from '../composables/useMediaQuery'
 
-// Pantallas 01 (celular) y 09 (escritorio). Sigue el tema del sistema, como el resto de la app.
 const esEscritorio = useEsEscritorio()
 </script>
 
@@ -58,7 +57,7 @@ const esEscritorio = useEsEscritorio()
   color: var(--text-primary);
 }
 
-/* ---------- Ilustración ---------- */
+/* Ilustración */
 .ilustracion {
   position: relative;
   flex: none;
@@ -75,7 +74,7 @@ const esEscritorio = useEsEscritorio()
   background: linear-gradient(transparent, var(--bg-page));
 }
 
-/* ---------- Texto ---------- */
+/* Texto */
 .contenido {
   display: flex;
   flex: 1;
@@ -142,7 +141,7 @@ const esEscritorio = useEsEscritorio()
   text-align: center;
 }
 
-/* ---------- Escritorio (pantalla 09) ---------- */
+/* Escritorio */
 @media (min-width: 768px) {
   .bienvenida {
     flex-direction: row-reverse;

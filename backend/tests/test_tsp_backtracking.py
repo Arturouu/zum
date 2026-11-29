@@ -7,7 +7,7 @@ from app.tsp_backtracking import ruta_optima
 
 
 def fuerza_bruta(D):
-    """Prueba todas las permutaciones de entregas: sirve para comprobar el backtracking."""
+    """Prueba todas las permutaciones de entregas."""
     mejor = math.inf
     for p in itertools.permutations(range(1, len(D))):
         orden = (0,) + p

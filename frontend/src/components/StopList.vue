@@ -5,7 +5,7 @@ import StopMarker from './StopMarker.vue'
 
 export interface Parada {
   id: number
-  /** Letra (A, B, C…) antes de calcular o número de orden (1, 2, 3…) después */
+  /** Letra antes de calcular o número de orden después */
   marcador: string
   titulo: string
   subtitulo?: string
@@ -13,9 +13,7 @@ export interface Parada {
   distanciaM?: number
 }
 
-// Lista de paradas.
-// - Con `quitable`: lista de entregas con botón para quitar (pantalla 04).
-// - Con distancias y `origen`: orden de visita con la distancia de cada tramo (pantallas 06 y 08).
+// Lista de entregas para quitar, o el orden de visita con la distancia de cada tramo
 const props = withDefaults(
   defineProps<{
     paradas: Parada[]

@@ -2,8 +2,7 @@ import type { GeoJSONSource, Map as MapaLibre } from 'maplibre-gl'
 import type { GraphResponse, LngLat, RouteLeg } from '../types/ruta'
 import { ANILLO_SURCO } from '../utils/geo'
 
-// Capas propias que se dibujan sobre el estilo de OpenFreeMap.
-// Hay que volver a agregarlas cada vez que cambia el estilo (evento "style.load").
+// Capas propias sobre el mapa. Se vuelven a agregar en cada "style.load"
 
 const FUENTE_RUTA = 'ruta'
 const FUENTE_GRAFO = 'grafo'
@@ -13,7 +12,7 @@ function token(nombre: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(nombre).trim()
 }
 
-/** Área con signo (fórmula del zapatero): sirve para saber el sentido de giro de un anillo */
+/** Área con signo (fórmula del zapatero), para saber el sentido de un anillo */
 function areaConSigno(anillo: LngLat[]): number {
   let suma = 0
   for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
@@ -22,10 +21,7 @@ function areaConSigno(anillo: LngLat[]): number {
   return suma / 2
 }
 
-/**
- * Oscurece lo que está fuera de Santiago de Surco y marca el borde con una línea punteada.
- * El velo es un rectángulo enorme con el distrito como hueco (el hueco debe girar al revés).
- */
+/** Oscurece lo que está fuera de Surco: un rectángulo con el distrito como hueco */
 export function agregarLimiteSurco(mapa: MapaLibre, oscuro: boolean) {
   const exterior: LngLat[] = [
     [-78, -13],
@@ -63,10 +59,7 @@ export function agregarLimiteSurco(mapa: MapaLibre, oscuro: boolean) {
   })
 }
 
-/**
- * Fuente vacía + las capas "Ver grafo": aristas (líneas) y nodos (puntos) del grafo de Surco.
- * Se agregan antes que las de la ruta para quedar debajo. Para mostrarlo, usar mostrarGrafo().
- */
+/** Capas "Ver grafo" (aristas y nodos), debajo de la ruta */
 export function agregarCapasGrafo(mapa: MapaLibre) {
   mapa.addSource(FUENTE_GRAFO, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
   mapa.addLayer({
@@ -97,7 +90,7 @@ export function agregarCapasGrafo(mapa: MapaLibre) {
 /** Dibuja el grafo que devuelve GET /api/graph, o lo quita con null */
 export function mostrarGrafo(mapa: MapaLibre, grafo: GraphResponse | null) {
   const nodos = grafo?.nodes ?? []
-  // Una calle de doble sentido son dos aristas (u → v y v → u): se dibuja una sola línea
+  // Las calles de doble sentido se dibujan una sola vez
   const tramos = new Map<string, [LngLat, LngLat]>()
   for (const [u, v] of grafo?.edges ?? []) {
     tramos.set(u < v ? `${u}-${v}` : `${v}-${u}`, [nodos[u], nodos[v]])
@@ -119,10 +112,7 @@ export function mostrarGrafo(mapa: MapaLibre, grafo: GraphResponse | null) {
   })
 }
 
-/**
- * Fuente vacía + las dos capas de la ruta: "route-casing" abajo y "route" arriba.
- * Para dibujar una ruta, usar mostrarRuta().
- */
+/** Capas de la ruta: borde abajo y línea arriba */
 export function agregarCapasRuta(mapa: MapaLibre) {
   mapa.addSource(FUENTE_RUTA, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
   mapa.addLayer({
@@ -141,7 +131,7 @@ export function agregarCapasRuta(mapa: MapaLibre) {
   })
 }
 
-/** Dibuja los tramos que devuelve POST /api/route (cada leg es una línea) */
+/** Dibuja los tramos que devuelve POST /api/route */
 export function mostrarRuta(mapa: MapaLibre, legs: RouteLeg[]) {
   mapa.getSource<GeoJSONSource>(FUENTE_RUTA)?.setData({
     type: 'FeatureCollection',
