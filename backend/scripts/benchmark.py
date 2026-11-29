@@ -1,18 +1,5 @@
-# Benchmark de Zum para el informe: distancia total, tiempo de ejecución y estados
-# explorados a medida que aumenta el número de entregas n.
-#
-# Corre los mismos algoritmos que POST /api/route (Dijkstra + backtracking con poda),
-# sin pasar por HTTP. El endpoint ubica cada punto marcado en su intersección más
-# cercana, así que aquí se sortean directamente nodos del grafo de Surco.
-#
-# Uso (desde backend/):
-#   python scripts/benchmark.py                      # n = 1..10, 10 corridas por n
-#   python scripts/benchmark.py --max-n 8 --corridas 20 --semilla 7
-#
-# Deja en backend/scripts/resultados/:
-#   benchmark.csv  una fila por corrida
-#   benchmark.md   tabla con los promedios por n
-#   benchmark.png  tiempo y estados explorados según n
+# Benchmark: distancia, tiempo y estados explorados según el número de entregas.
+# Uso (desde backend/): python scripts/benchmark.py
 
 import argparse
 import csv
@@ -33,11 +20,7 @@ CARPETA_RESULTADOS = Path(__file__).resolve().parent / "resultados"
 
 
 def estados_sin_poda(n: int) -> int:
-    """
-    Rutas parciales que generaría el backtracking sin poda: todas las secuencias de
-    k entregas distintas para k = 0..n, es decir, la suma de n! / (n - k)!.
-    Se cuenta igual que ruta_optima (una por llamada), así ambas cifras se comparan.
-    """
+    """Estados sin poda: suma de n! / (n - k)! para k = 0..n."""
     return sum(math.perm(n, k) for k in range(n + 1))
 
 
@@ -134,7 +117,7 @@ def main():
     for n in range(1, args.max_n + 1):
         de_n = []
         for k in range(1, args.corridas + 1):
-            puntos = rng.sample(range(grafo.num_nodos), n + 1)  # origen + n entregas, todos distintos
+            puntos = rng.sample(range(grafo.num_nodos), n + 1)  # origen + n entregas
             de_n.append({"n": n, "corrida": k, **correr(grafo, puntos)})
         corridas += de_n
 

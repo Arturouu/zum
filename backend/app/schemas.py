@@ -1,5 +1,4 @@
-# Contrato de la API (el mismo que usa el frontend en frontend/src/types/ruta.ts).
-# Todas las coordenadas van en orden [lon, lat], el que usa MapLibre.
+# Contrato de la API. Las coordenadas van como [lon, lat].
 
 from typing import Annotated
 
@@ -16,7 +15,7 @@ class HealthResponse(BaseModel):
 
 
 class ErrorResponse(BaseModel):
-    """Cuerpo de los errores 422 de POST /api/route: un mensaje para mostrar al usuario."""
+    """Error 422 de POST /api/route."""
 
     detail: str
 
@@ -37,7 +36,7 @@ class RouteRequest(BaseModel):
 
 
 class Leg(BaseModel):
-    """Un tramo de la ruta: el camino por calles entre dos paradas consecutivas."""
+    """Camino por calles entre dos paradas seguidas."""
 
     coords: list[LngLat]
     distance_m: float
@@ -56,7 +55,7 @@ class RouteResponse(BaseModel):
 
 
 class GraphResponse(BaseModel):
-    """Respuesta de GET /api/graph: el grafo vial que usan los algoritmos, para dibujarlo."""
+    """Respuesta de GET /api/graph."""
 
     nodes: list[LngLat] = Field(description="Intersecciones; la posición en la lista es el índice del nodo")
     edges: list[tuple[int, int]] = Field(

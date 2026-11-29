@@ -1,14 +1,4 @@
-# Grafo vial de Santiago de Surco
-#
-# Modelo:
-#  - Nodos: intersecciones (3854). Aristas: tramos de calle dirigidos (9008).
-#  - Peso de cada arista: su longitud en metros (columna "length"). Solo distancia,
-#    sin tiempo ni tráfico.
-#  - Es dirigido porque hay calles de un solo sentido (una calle de doble sentido
-#    aparece como dos aristas, u -> v y v -> u).
-#  - Representación: lista de adyacencia ponderada, como en los ejercicios del curso:
-#      labels[i] = osmid del nodo i      w2i[osmid] = i      G[u] = [(v, w), ...]
-#    Para 3854 nodos y 9008 aristas es mucho más liviana que una matriz de 3854 x 3854.
+# Grafo vial de Surco como lista de adyacencia ponderada (peso = metros).
 
 import csv
 import math
@@ -23,7 +13,7 @@ class Grafo:
     labels: list[int]                         # índice -> osmid
     w2i: dict[int, int]                       # osmid -> índice
     coords: list[tuple[float, float]]         # índice -> (lon, lat)
-    G: list[list[tuple[int, float]]]          # lista de adyacencia: G[u] = [(v, metros), ...]
+    G: list[list[tuple[int, float]]]          # G[u] = [(v, metros), ...]
 
     @property
     def num_nodos(self) -> int:
@@ -36,7 +26,7 @@ class Grafo:
 
 # 1. Leer los CSV y construir la lista de adyacencia ponderada
 def cargar_grafo(carpeta: Path = CARPETA_DATASET) -> Grafo:
-    """Lee nodos.csv y aristas.csv (generados con OSMnx) y arma el grafo."""
+    """Lee nodos.csv y aristas.csv y arma el grafo."""
     labels = []
     w2i = dict()
     coords = []
@@ -57,7 +47,7 @@ def cargar_grafo(carpeta: Path = CARPETA_DATASET) -> Grafo:
     return Grafo(labels, w2i, coords, G)
 
 
-# 2. Distancia en línea recta entre dos puntos [lon, lat] (fórmula de haversine), en metros
+# 2. Distancia en metros entre dos puntos (haversine)
 def haversine(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
     R = 6371000
     p1, p2 = math.radians(lat1), math.radians(lat2)
@@ -69,10 +59,7 @@ def haversine(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
 
 # 3. Nodo del grafo más cercano a un punto marcado en el mapa
 def nodo_mas_cercano(grafo: Grafo, lon: float, lat: float) -> tuple[int, float]:
-    """
-    Devuelve (índice del nodo, distancia en metros) del nodo más cercano a (lon, lat).
-    Búsqueda lineal: compara contra los 3854 nodos, O(V). Con tan pocos nodos tarda ~ms.
-    """
+    """Búsqueda lineal, O(V). Devuelve (nodo, distancia en metros)."""
     mejor, mejor_d = -1, math.inf
     for i, (x, y) in enumerate(grafo.coords):
         d = haversine(lon, lat, x, y)

@@ -18,7 +18,7 @@ def client():
         yield c
 
 
-# ---------- Validación del contrato ----------
+# Validación del contrato
 
 
 def test_rechaza_sin_entregas(client):
@@ -60,7 +60,7 @@ def test_openapi_documenta_el_422_con_detail_de_texto(client):
     assert esquema["properties"]["detail"]["type"] == "string"
 
 
-# ---------- Cálculo de la ruta ----------
+# Cálculo de la ruta
 
 
 def test_devuelve_una_ruta_valida(client):
@@ -101,7 +101,7 @@ def test_rechaza_un_punto_fuera_de_surco(client):
 def test_el_orden_es_el_de_menor_distancia(client):
     ruta = client.post("/api/route", json={"origin": ORIGEN, "deliveries": ENTREGAS}).json()
 
-    # Fuerza bruta sobre la misma matriz: ninguna permutación es más corta que la respuesta
+    # Ninguna permutación es más corta que la respuesta
     grafo = client.app.state.grafo
     puntos = [nodo_mas_cercano(grafo, lon, lat)[0] for lon, lat in [ORIGEN, *ENTREGAS]]
     D, _ = matriz_distancias(grafo.G, puntos)

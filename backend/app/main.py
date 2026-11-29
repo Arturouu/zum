@@ -11,16 +11,13 @@ from .graph import cargar_grafo, nodo_mas_cercano
 from .schemas import MAX_ENTREGAS, ErrorResponse, GraphResponse, HealthResponse, Leg, RouteRequest, RouteResponse
 from .tsp_backtracking import ruta_optima
 
-# Un punto marcado en el mapa se ubica en el nodo (intersección) más cercano. Dentro de
-# Surco hay zonas sin calles para autos (parques, el aeródromo) donde la intersección más
-# cercana queda a 300-400 m, así que el límite es holgado. Más lejos que esto, el punto
-# está fuera de la red vial de Surco.
+# Si la intersección más cercana está más lejos que esto, el punto está fuera de Surco
 MAX_DISTANCIA_A_CALLE_M = 500
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # El grafo se carga una sola vez al iniciar el servidor (~40 ms) y se reutiliza
+    # El grafo se carga una sola vez al iniciar el servidor
     app.state.grafo = cargar_grafo()
     yield
 
@@ -35,8 +32,7 @@ app = FastAPI(
 
 @app.exception_handler(RequestValidationError)
 async def pedido_invalido(request: Request, exc: RequestValidationError) -> JSONResponse:
-    # El manejador por defecto incluye el valor recibido (input), y si es inf o NaN
-    # json.dumps falla al armar la respuesta: el 422 se convertía en 500
+    # El manejador por defecto devuelve 500 si llega inf o NaN
     if any(e["type"] == "finite_number" for e in exc.errors()):
         detalle = "Las coordenadas deben ser números finitos."
     else:
@@ -54,7 +50,7 @@ def health() -> HealthResponse:
 
 @app.get("/api/graph", response_model=GraphResponse)
 def grafo_vial(request: Request) -> GraphResponse:
-    """Nodos y aristas del grafo de Surco, para la capa "Ver grafo" del mapa."""
+    """Nodos y aristas del grafo, para la capa "Ver grafo"."""
     grafo = request.app.state.grafo
     return GraphResponse(
         nodes=grafo.coords,
@@ -68,14 +64,10 @@ def grafo_vial(request: Request) -> GraphResponse:
     responses={422: {"model": ErrorResponse, "description": "Pedido inválido o punto fuera de Surco"}},
 )
 def calcular_ruta(pedido: RouteRequest, request: Request) -> RouteResponse:
-    """
-    Calcula el orden de visita con la menor distancia total: sale del origen, pasa por
-    todas las entregas y termina en la última (ruta abierta, no vuelve al origen).
-    """
+    """Orden de visita con la menor distancia total (no vuelve al origen)."""
     grafo = request.app.state.grafo
 
-    # 1. Ubicar cada punto en su intersección más cercana: puntos = [origen, entrega 1, ...]
-    #    En el mapa las entregas se marcan con letras (A, B, C...), así que el error usa la letra
+    # 1. Ubicar cada punto en su intersección más cercana
     nombres = ["El punto de partida"] + [f"La entrega {chr(ord('A') + i)}" for i in range(len(pedido.deliveries))]
     puntos = []
     for nombre, (lon, lat) in zip(nombres, [pedido.origin, *pedido.deliveries]):
@@ -84,18 +76,17 @@ def calcular_ruta(pedido: RouteRequest, request: Request) -> RouteResponse:
             raise HTTPException(status_code=422, detail=f"{nombre} está fuera de Surco o lejos de una calle.")
         puntos.append(nodo)
 
-    # 2. Dijkstra desde cada punto y backtracking con poda (lo único que mide exec_ms)
+    # 2. Dijkstra desde cada punto y backtracking con poda
     inicio = time.perf_counter()
     D, paths = matriz_distancias(grafo.G, puntos)
     orden, total, estados = ruta_optima(D)
     exec_ms = (time.perf_counter() - inicio) * 1000
 
-    # El grafo es fuertemente conexo, pero si algún par de puntos no tuviera camino
-    # (math.inf en D) no habría ninguna ruta completa
+    # Algún par de puntos sin camino entre ellos
     if math.isinf(total):
         raise HTTPException(status_code=422, detail="No hay un camino por calles que una todos los puntos.")
 
-    # 3. Un tramo por cada par de paradas consecutivas, reconstruido calle por calle
+    # 3. Camino por calles de cada tramo
     legs = [
         Leg(coords=[grafo.coords[v] for v in get_route(paths[a], puntos[b])], distance_m=D[a][b])
         for a, b in zip(orden, orden[1:])
