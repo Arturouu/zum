@@ -3,10 +3,12 @@ import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from .dijkstra import get_route, matriz_distancias
 from .graph import cargar_grafo, nodo_mas_cercano
-from .schemas import GraphResponse, HealthResponse, Leg, RouteRequest, RouteResponse
+from .schemas import MAX_ENTREGAS, ErrorResponse, GraphResponse, HealthResponse, Leg, RouteRequest, RouteResponse
 from .tsp_backtracking import ruta_optima
 
 # Un punto marcado en el mapa se ubica en el nodo (intersección) más cercano. Dentro de
@@ -31,6 +33,20 @@ app = FastAPI(
 )
 
 
+@app.exception_handler(RequestValidationError)
+async def pedido_invalido(request: Request, exc: RequestValidationError) -> JSONResponse:
+    # El manejador por defecto incluye el valor recibido (input), y si es inf o NaN
+    # json.dumps falla al armar la respuesta: el 422 se convertía en 500
+    if any(e["type"] == "finite_number" for e in exc.errors()):
+        detalle = "Las coordenadas deben ser números finitos."
+    else:
+        detalle = (
+            "El pedido no es válido: hacen falta un punto de partida y de 1 a "
+            f"{MAX_ENTREGAS} entregas, cada una como [lon, lat]."
+        )
+    return JSONResponse(status_code=422, content={"detail": detalle})
+
+
 @app.get("/api/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse(status="ok")
@@ -46,7 +62,11 @@ def grafo_vial(request: Request) -> GraphResponse:
     )
 
 
-@app.post("/api/route", response_model=RouteResponse)
+@app.post(
+    "/api/route",
+    response_model=RouteResponse,
+    responses={422: {"model": ErrorResponse, "description": "Pedido inválido o punto fuera de Surco"}},
+)
 def calcular_ruta(pedido: RouteRequest, request: Request) -> RouteResponse:
     """
     Calcula el orden de visita con la menor distancia total: sale del origen, pasa por

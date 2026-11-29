@@ -36,6 +36,30 @@ def test_rechaza_coordenadas_mal_formadas(client):
     assert respuesta.status_code == 422
 
 
+@pytest.mark.parametrize("valor", ["1e309", "-1e309", "NaN", "Infinity"])
+def test_rechaza_coordenadas_no_finitas(client, valor):
+    cuerpo = '{"origin": [-76.99, -12.14], "deliveries": [[%s, -12.15]]}' % valor
+    respuesta = client.post("/api/route", content=cuerpo, headers={"Content-Type": "application/json"})
+    assert respuesta.status_code == 422
+    # detail es un texto para el usuario y no repite el valor recibido
+    detalle = respuesta.json()["detail"]
+    assert isinstance(detalle, str)
+    assert valor not in detalle
+
+
+def test_rechaza_un_cuerpo_mal_formado(client):
+    respuesta = client.post("/api/route", content='{"origin": ', headers={"Content-Type": "application/json"})
+    assert respuesta.status_code == 422
+    assert isinstance(respuesta.json()["detail"], str)
+
+
+def test_openapi_documenta_el_422_con_detail_de_texto(client):
+    spec = client.get("/openapi.json").json()
+    referencia = spec["paths"]["/api/route"]["post"]["responses"]["422"]["content"]["application/json"]["schema"]["$ref"]
+    esquema = spec["components"]["schemas"][referencia.rsplit("/", 1)[-1]]
+    assert esquema["properties"]["detail"]["type"] == "string"
+
+
 # ---------- Cálculo de la ruta ----------
 
 
