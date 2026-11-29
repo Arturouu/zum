@@ -1,10 +1,7 @@
 import type { LngLat, RouteLeg, RouteRequest, RouteResponse } from '../types/ruta'
 import { distanciaRecta } from '../utils/geo'
 
-/**
- * Por defecto se llama al backend (POST /api/route). Para probar la interfaz sin levantarlo
- * hay un mock con la misma forma: crear frontend/.env.local con  VITE_USAR_MOCK=true
- */
+// Para probar sin backend: VITE_USAR_MOCK=true en frontend/.env.local
 const USAR_MOCK = import.meta.env.VITE_USAR_MOCK === 'true'
 
 /** Calcula el orden de visita con la menor distancia total (POST /api/route). */
@@ -12,7 +9,7 @@ export function calcularRuta(pedido: RouteRequest): Promise<RouteResponse> {
   return USAR_MOCK ? calcularRutaMock(pedido) : calcularRutaApi(pedido)
 }
 
-// ---------- Llamada real ----------
+// Llamada real
 
 async function calcularRutaApi(pedido: RouteRequest): Promise<RouteResponse> {
   const res = await fetch('/api/route', {
@@ -29,15 +26,12 @@ async function calcularRutaApi(pedido: RouteRequest): Promise<RouteResponse> {
   return res.json()
 }
 
-// ---------- Mock ----------
+// Mock
 
 // Factor para que la línea recta se parezca a una distancia por calles
 const FACTOR_CALLES = 1.3
 
-/**
- * NO es el algoritmo de Zum: elige siempre la entrega más cercana (vecino más cercano)
- * y une las paradas con líneas rectas. Solo sirve para probar la interfaz.
- */
+/** Solo para probar la interfaz: vecino más cercano con líneas rectas */
 async function calcularRutaMock({ origin, deliveries }: RouteRequest): Promise<RouteResponse> {
   const inicio = performance.now()
   const puntos: LngLat[] = [origin, ...deliveries]

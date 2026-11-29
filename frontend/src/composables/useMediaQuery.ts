@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref } from 'vue'
 
-/** Devuelve un ref que sigue a la media query, p. ej. useMediaQuery('(min-width: 768px)') */
+/** Ref que sigue a una media query */
 export function useMediaQuery(query: string) {
   const mql = window.matchMedia(query)
   const coincide = ref(mql.matches)

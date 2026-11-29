@@ -2,16 +2,15 @@
 import { computed } from 'vue'
 import { formatearDistancia, formatearMs } from '../utils/formato'
 
-// Distancia total y métricas del algoritmo (pantallas 05 y 08).
-// Todas las cifras van en JetBrains Mono (.text-metric-*).
+// Distancia total y métricas del algoritmo
 const props = withDefaults(
   defineProps<{
     distanciaTotalM: number
     execMs: number
     estadosExplorados: number
-    /** Cuántas veces se ejecutó Dijkstra (una por origen + una por entrega) */
+    /** Veces que se ejecutó Dijkstra */
     ejecucionesDijkstra: number
-    /** Texto junto a la distancia, p. ej. "4 entregas" o "Distancia total mínima" */
+    /** Texto junto a la distancia */
     detalle?: string
     /** Con caja de fondo, como en el panel de escritorio */
     enCaja?: boolean

@@ -2,7 +2,7 @@
 import { IconAlertCircle, IconAlertTriangle, IconCircleCheck, IconX } from '@tabler/icons-vue'
 import { computed } from 'vue'
 
-// Aviso con ícono + texto (nunca solo color). Los errores usan role="alert" para que se lean al aparecer.
+// Aviso con ícono y texto. Los errores usan role="alert"
 const props = withDefaults(
   defineProps<{
     tono?: 'warning' | 'error' | 'success'

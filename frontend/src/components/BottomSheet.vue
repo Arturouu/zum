@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// Contenedor del contenido de la vista del mapa.
-// En celular es una hoja inferior con agarre; desde 768 px el mismo contenido
-// se muestra como panel lateral (<aside>) de --sidebar-width a la izquierda del mapa.
+// Hoja inferior en celular; desde 768 px pasa a ser panel lateral
 const props = defineProps<{
   /** Nombre accesible del panel */
   etiqueta: string

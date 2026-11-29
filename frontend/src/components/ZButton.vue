@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
-// Botón del design system. Con `to` se comporta como enlace de vue-router.
-// El ícono va en el slot "icono" (antes del texto) o "icono-final" (después).
+// Botón base. Con `to` funciona como enlace de vue-router
 const props = withDefaults(
   defineProps<{
     variante?: 'primary' | 'secondary' | 'ghost' | 'danger'
@@ -75,7 +74,7 @@ const props = withDefaults(
   flex: none;
 }
 
-/* Regla de diseño: el texto sobre coral es azul noche, nunca blanco (contraste) */
+/* Texto azul noche sobre coral por contraste */
 .zbtn--primary {
   background: var(--brand);
   color: var(--text-on-brand);

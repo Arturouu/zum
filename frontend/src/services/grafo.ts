@@ -2,7 +2,7 @@ import type { GraphResponse } from '../types/ruta'
 
 let pedido: Promise<GraphResponse> | null = null
 
-/** Nodos y aristas del grafo de Surco (GET /api/graph). Se pide una sola vez y se reutiliza. */
+/** GET /api/graph. Se pide una sola vez */
 export function obtenerGrafo(): Promise<GraphResponse> {
   pedido ??= fetch('/api/graph')
     .then((res) => {

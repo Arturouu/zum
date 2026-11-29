@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// Marcador de parada: círculo invertido con la letra (antes de calcular) o el número (después).
-// Se usa en StopList y, montado como elemento HTML, en el mapa (ver src/map/marcadores.ts).
+// Marcador de parada con letra (antes de calcular) o número (después)
 const props = withDefaults(
   defineProps<{
     etiqueta: string

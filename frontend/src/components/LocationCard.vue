@@ -2,13 +2,10 @@
 import { IconArrowRight, IconMapPin, IconPencil } from '@tabler/icons-vue'
 import { computed } from 'vue'
 
-// Origen (punto cian) y resumen de entregas.
-// - Normal: tarjeta flotante sobre el mapa (pantallas 03 y 04).
-// - `plano`: sin tarjeta, dentro del panel lateral de escritorio (pantalla 08).
-// - `compacto`: una sola línea "origen → N entregas" con botón de editar (pantalla 05).
+// Origen y resumen de entregas: tarjeta normal, `plano` (escritorio) o `compacto`
 const props = withDefaults(
   defineProps<{
-    /** Nombre del origen ("Tu ubicación", "Punto en el mapa") o null si aún no se elige */
+    /** Nombre del origen o null si aún no se elige */
     origen: string | null
     /** Letras de las entregas marcadas, en el orden en que se agregaron */
     entregas?: string[]
@@ -154,7 +151,7 @@ const resumenEntregas = computed(() => {
   border-radius: var(--radius-full);
 }
 
-/* Variante compacta (pantalla 05) */
+/* Variante compacta */
 .tarjeta--compacta {
   flex-direction: row;
   align-items: center;

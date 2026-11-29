@@ -41,9 +41,7 @@ import type { GraphResponse, LngLat } from '../types/ruta'
 import { estaDentroDeSurco } from '../utils/geo'
 import { formatearDistancia, formatearMs, letraEntrega } from '../utils/formato'
 
-// Pantallas 03 a 06 en una sola vista. El mapa se crea una vez y no se destruye al cambiar de estado.
-// Los estados sin-entregas → con-entregas → calculando → ruta-lista → pasos salen de
-// viaje.entregas, calculando, viaje.ruta y enPasos.
+// El mapa se crea una sola vez y no se destruye al cambiar de estado
 
 const esEscritorio = useEsEscritorio()
 const modoOscuro = useMediaQuery('(prefers-color-scheme: dark)')
@@ -60,10 +58,9 @@ const buscandoUbicacion = ref(false)
 const AVISO_FUERA: Aviso = { tono: 'warning', texto: 'Ese punto está fuera de Surco. Elige uno dentro del distrito.' }
 const AVISO_CAMBIO: Aviso = { tono: 'warning', texto: 'Cambiaste los puntos durante el cálculo. Vuelve a calcular la ruta.' }
 
-// ---------- Mapa ----------
+// Mapa
 
-// MapLibre busca su worker junto a su propio archivo, pero Vite lo pre-empaqueta en otra
-// carpeta y no lo encuentra ("Worker failed to load"). Se le indica la URL a mano.
+// Con Vite, MapLibre no encuentra su worker y hay que pasarle la URL
 setWorkerUrl(urlWorkerMapLibre)
 
 onMounted(() => {
@@ -74,13 +71,13 @@ onMounted(() => {
     zoom: viaje.origen ? ZOOM_PUNTO : ZOOM_INICIAL,
     minZoom: ZOOM_MINIMO,
     maxBounds: LIMITES_MAPA,
-    attributionControl: false, // la atribución se muestra en la hoja / esquina (ver template)
+    attributionControl: false, // la atribución se muestra aparte
     dragRotate: false,
     pitchWithRotate: false,
   })
   m.touchZoomRotate.disableRotation()
 
-  // "style.load" se dispara al cargar y cada vez que cambia el estilo (claro ↔ oscuro)
+  // "style.load" también se dispara al cambiar entre claro y oscuro
   m.on('style.load', () => {
     agregarLimiteSurco(m, modoOscuro.value)
     agregarCapasGrafo(m) // debajo de la ruta
@@ -104,7 +101,7 @@ onBeforeUnmount(() => {
 
 watch(modoOscuro, (oscuro) => mapa.value?.setStyle(oscuro ? ESTILO_OSCURO : ESTILO_CLARO, { diff: false }))
 
-// ---------- Origen ----------
+// Origen
 
 function dibujarOrigen() {
   const m = mapa.value
@@ -153,7 +150,7 @@ function alTocarMapa(e: MapMouseEvent) {
   agregar(punto)
 }
 
-// ---------- Entregas (pantalla 04) ----------
+// Entregas
 
 const hayEntregas = computed(() => viaje.entregas.length > 0)
 const enLimite = computed(() => viaje.entregas.length >= MAX_ENTREGAS)
@@ -186,13 +183,12 @@ function pedirEntrega() {
 function dibujarEntregas() {
   const m = mapa.value
   if (!m) return
-  // Máximo 10 marcadores: más simple recrearlos que renombrar letras al quitar una entrega
+  // Son 10 como máximo: es más simple recrearlos
   marcadoresEntregas.forEach((marcador) => marcador.remove())
   marcadoresEntregas = viaje.entregas.map((e, i) => crearMarcadorParada(etiquetaDe(i), e.coords, enPasos.value && e.id === paradaSeleccionada.value).addTo(m))
 }
 
-// Antes de calcular: letra por orden de agregado. Con ruta: número de visita según `order`
-// (order[0] es el origen y la entrega i del pedido aparece como i + 1).
+// Letra antes de calcular y número de visita después
 function etiquetaDe(indice: number): string {
   if (!viaje.ruta) return letraEntrega(indice)
   return String(viaje.ruta.order.indexOf(indice + 1))
@@ -200,13 +196,13 @@ function etiquetaDe(indice: number): string {
 
 watch(() => viaje.entregas, dibujarEntregas, { deep: true })
 
-// ---------- Pasos (pantalla 06) ----------
+// Pasos
 
 const enPasos = ref(false)
 const paradaSeleccionada = ref<number | null>(null)
 const nombreSalida = computed(() => (viaje.nombreOrigen ?? 'el origen').replace(/^Tu/, 'tu').replace(/^Punto/, 'el punto'))
 
-// Entregas en orden de visita. `order[k]` es la parada k (0 = origen) y `legs[k - 1]` el tramo que llega a ella.
+// Entregas en orden de visita, cada una con el tramo que llega a ella
 const pasos = computed(() => {
   const ruta = viaje.ruta
   if (!ruta) return []
@@ -236,7 +232,7 @@ function seleccionarParada(id: number) {
 
 watch([paradaSeleccionada, enPasos], dibujarEntregas)
 
-// ---------- Ruta (pantalla 05) ----------
+// Ruta
 
 // Volver a editar: se descarta la ruta y reaparecen la lista y el botón Calcular ruta
 function editar() {
@@ -286,10 +282,7 @@ async function centrarEnMiUbicacion() {
   }
 }
 
-// ---------- Ver grafo ----------
-
-// Muestra sobre el mapa el grafo con el que trabajan los algoritmos: nodos (intersecciones)
-// y aristas (tramos de calle). Se pide al backend la primera vez que se activa.
+// Ver grafo: se pide al backend la primera vez que se activa
 const verGrafo = ref(false)
 const cargandoGrafo = ref(false)
 const grafo = shallowRef<GraphResponse | null>(null)
@@ -317,7 +310,7 @@ async function alternarGrafo() {
 
 watch(verGrafo, (ver) => mapa.value && mostrarGrafo(mapa.value, ver ? grafo.value : null))
 
-// ---------- Calcular ----------
+// Calcular
 
 const calculando = ref(false)
 
@@ -370,7 +363,7 @@ async function calcular() {
       />
     </div>
 
-    <!-- Escritorio: controles arriba a la derecha y atribución en la esquina del mapa -->
+    <!-- Escritorio: controles y atribución -->
     <template v-if="esEscritorio">
       <div class="controles-escritorio">
         <MapControl etiqueta="Acercar" @click="mapa?.zoomIn()"><IconPlus :size="22" aria-hidden="true" /></MapControl>
@@ -489,7 +482,7 @@ async function calcular() {
 </template>
 
 <style scoped>
-/* ---------- Celular: mapa a pantalla completa con capas encima ---------- */
+/* Celular */
 .vista {
   position: relative;
   height: 100dvh;
@@ -633,7 +626,7 @@ async function calcular() {
   text-decoration: underline;
 }
 
-/* ---------- Escritorio: panel lateral + mapa ---------- */
+/* Escritorio */
 @media (min-width: 768px) {
   .vista {
     display: grid;

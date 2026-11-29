@@ -1,8 +1,5 @@
 <script setup lang="ts">
-// Mapa ilustrado de la bienvenida: manzanas, calles, una avenida, parques, una laguna
-// y una ruta corta por las calles (origen + 3 paradas). Los colores salen de tokens.css,
-// así que también se adapta al modo oscuro. Los trazos usan non-scaling-stroke para
-// medir lo mismo en px en celular y en escritorio.
+// Mapa ilustrado de la bienvenida
 const props = withDefaults(defineProps<{ radioParada?: number }>(), { radioParada: 14 })
 
 // Cada parque ocupa una manzana (o parte de ella) que no cruza la avenida
