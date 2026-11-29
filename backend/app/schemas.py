@@ -1,15 +1,24 @@
 # Contrato de la API (el mismo que usa el frontend en frontend/src/types/ruta.ts).
 # Todas las coordenadas van en orden [lon, lat], el que usa MapLibre.
 
+from typing import Annotated
+
 from pydantic import BaseModel, Field
 
 MAX_ENTREGAS = 10
 
-LngLat = tuple[float, float]
+Coordenada = Annotated[float, Field(allow_inf_nan=False)]
+LngLat = tuple[Coordenada, Coordenada]
 
 
 class HealthResponse(BaseModel):
     status: str
+
+
+class ErrorResponse(BaseModel):
+    """Cuerpo de los errores 422 de POST /api/route: un mensaje para mostrar al usuario."""
+
+    detail: str
 
 
 class RouteRequest(BaseModel):
