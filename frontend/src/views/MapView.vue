@@ -342,7 +342,7 @@ async function calcular() {
 
 <template>
   <main class="vista">
-    <div ref="contenedor" class="mapa" role="region" aria-label="Mapa de Santiago de Surco" />
+    <div ref="contenedor" class="mapa" :class="{ 'mapa--marcable': !viaje.ruta }" role="region" aria-label="Mapa de Santiago de Surco" />
 
     <!-- Celular: tarjeta flotante arriba -->
     <div v-if="!esEscritorio" class="capa-superior">
@@ -495,6 +495,15 @@ async function calcular() {
 .mapa {
   position: absolute;
   inset: 0;
+}
+
+/* Con el mouse sobre el mapa: cruz para marcar puntos, mano al arrastrar */
+.mapa--marcable :deep(.maplibregl-canvas-container.maplibregl-interactive) {
+  cursor: crosshair;
+}
+
+.mapa--marcable :deep(.maplibregl-canvas-container.maplibregl-interactive:active) {
+  cursor: grabbing;
 }
 
 .capa-superior {
