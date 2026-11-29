@@ -10,7 +10,8 @@ Final project for the Algorithmic Complexity course (1ACC0184) at UPC, 2026-2.
 - **Maps:** MapLibre GL JS with OpenFreeMap tiles
 - **Icons:** Tabler Icons (`@tabler/icons-vue`)
 - **Backend:** Python 3.11+, FastAPI, Uvicorn, Pydantic
-- **Graph:** OSMnx (graph loading and nearest node lookup), scikit-learn
+- **Graph:** weighted adjacency list loaded from CSV, with linear nearest node lookup (haversine); OSMnx is used by the dataset build script
+- **Benchmark charts:** Matplotlib
 - **Testing:** pytest, httpx
 
 ## Prerequisites
@@ -29,9 +30,12 @@ zum/
 ├── dataset/                # Santiago de Surco road graph and the script that documents how it was built
 └── frontend/
     └── src/
+        ├── assets/         # Logo SVG files
         ├── components/     # Design system components
+        ├── composables/    # Vue composables (media queries)
         ├── map/            # MapLibre config, layers, markers, Surco boundary
-        ├── services/       # API calls (route.ts) and geolocation
+        ├── router/         # Vue Router routes
+        ├── services/       # API calls (route.ts, grafo.ts) and geolocation (ubicacion.ts)
         ├── stores/         # Shared trip state (origin, deliveries, route)
         ├── styles/         # Design tokens and base styles
         ├── types/          # API contract types
