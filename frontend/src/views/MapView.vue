@@ -497,7 +497,7 @@ async function calcular() {
   inset: 0;
 }
 
-/* Con el mouse sobre el mapa: cruz para marcar puntos, mano al arrastrar */
+/* Cruz para marcar puntos sobre el mapa; mano mientras se arrastra */
 .mapa--marcable :deep(.maplibregl-canvas-container.maplibregl-interactive) {
   cursor: crosshair;
 }
@@ -620,7 +620,7 @@ async function calcular() {
   cursor: pointer;
 }
 
-/* Botón fijo al fondo del panel: alcanzable aunque la lista sea larga */
+/* Fijo al fondo del panel para llegar al botón aunque la lista sea larga */
 .calcular {
   position: sticky;
   bottom: 0;
@@ -651,7 +651,7 @@ async function calcular() {
   .vista {
     display: grid;
     grid-template-columns: var(--sidebar-width) 1fr;
-    grid-template-rows: minmax(0, 1fr); /* la fila no crece con el contenido: el panel scrollea por dentro */
+    grid-template-rows: minmax(0, 1fr); /* la fila no crece con el panel: su lista scrollea por dentro */
   }
 
   .mapa {
