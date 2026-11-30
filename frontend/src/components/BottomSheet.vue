@@ -43,6 +43,11 @@ const props = defineProps<{
   gap: var(--space-3);
   min-height: 0;
   overflow-y: auto;
+  /* Al llegar al final de la lista, el scroll no pasa al mapa ni a la página */
+  overscroll-behavior: contain;
+  /* Barra fina que indica que el panel se desplaza */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 @media (min-width: 768px) {

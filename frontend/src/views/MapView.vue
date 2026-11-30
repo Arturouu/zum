@@ -342,7 +342,7 @@ async function calcular() {
 
 <template>
   <main class="vista">
-    <div ref="contenedor" class="mapa" role="region" aria-label="Mapa de Santiago de Surco" />
+    <div ref="contenedor" class="mapa" :class="{ 'mapa--marcable': !viaje.ruta }" role="region" aria-label="Mapa de Santiago de Surco" />
 
     <!-- Celular: tarjeta flotante arriba -->
     <div v-if="!esEscritorio" class="capa-superior">
@@ -466,10 +466,12 @@ async function calcular() {
           </button>
         </template>
 
-        <ZButton v-if="!viaje.ruta" bloque :cargando="calculando" @click="calcular">
-          <template #icono><IconRoute :size="20" aria-hidden="true" /></template>
-          {{ calculando ? 'Calculando…' : 'Calcular ruta' }}
-        </ZButton>
+        <div v-if="!viaje.ruta" class="calcular">
+          <ZButton bloque :cargando="calculando" @click="calcular">
+            <template #icono><IconRoute :size="20" aria-hidden="true" /></template>
+            {{ calculando ? 'Calculando…' : 'Calcular ruta' }}
+          </ZButton>
+        </div>
         </template>
 
         <p v-if="!esEscritorio" class="atribucion">
@@ -493,6 +495,15 @@ async function calcular() {
 .mapa {
   position: absolute;
   inset: 0;
+}
+
+/* Cruz para marcar puntos sobre el mapa; mano mientras se arrastra */
+.mapa--marcable :deep(.maplibregl-canvas-container.maplibregl-interactive) {
+  cursor: crosshair;
+}
+
+.mapa--marcable :deep(.maplibregl-canvas-container.maplibregl-interactive:active) {
+  cursor: grabbing;
 }
 
 .capa-superior {
@@ -609,6 +620,15 @@ async function calcular() {
   cursor: pointer;
 }
 
+/* Fijo al fondo del panel para llegar al botón aunque la lista sea larga */
+.calcular {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: var(--space-3) 0 var(--space-2);
+  background: linear-gradient(to bottom, transparent, var(--surface) var(--space-3));
+}
+
 .atribucion {
   font-size: 12px;
   line-height: 16px;
@@ -631,6 +651,7 @@ async function calcular() {
   .vista {
     display: grid;
     grid-template-columns: var(--sidebar-width) 1fr;
+    grid-template-rows: minmax(0, 1fr); /* la fila no crece con el panel: su lista scrollea por dentro */
   }
 
   .mapa {
@@ -644,6 +665,7 @@ async function calcular() {
     position: static;
     grid-row: 1;
     grid-column: 1;
+    min-height: 0;
     pointer-events: auto;
   }
 
